@@ -1,0 +1,28 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS movies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    year INTEGER,
+    UNIQUE(title, year) ON CONFLICT REPLACE
+);
+
+CREATE TABLE IF NOT EXISTS ratings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    movie_id INTEGER NOT NULL,
+    rating INTEGER CHECK(rating >= 1 AND rating <= 10),
+    rated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY(movie_id) REFERENCES movies(id) ON DELETE CASCADE,
+    UNIQUE(user_id, movie_id) ON CONFLICT REPLACE
+);
+
+CREATE INDEX IF NOT EXISTS idx_ratings_movie ON ratings(movie_id);
+CREATE INDEX IF NOT EXISTS idx_ratings_user ON ratings(user_id);
